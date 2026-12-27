@@ -1,0 +1,17 @@
+CREATE TABLE "Match" (
+ "id" TEXT PRIMARY KEY, "name" TEXT NOT NULL, "teamA" TEXT NOT NULL, "teamB" TEXT NOT NULL,
+ "status" TEXT NOT NULL DEFAULT 'live', "currentInnings" INTEGER NOT NULL DEFAULT 1,
+ "totalRuns" INTEGER NOT NULL DEFAULT 0, "totalWickets" INTEGER NOT NULL DEFAULT 0,
+ "legalBalls" INTEGER NOT NULL DEFAULT 0, "striker" INTEGER NOT NULL DEFAULT 0,
+ "nonStriker" INTEGER NOT NULL DEFAULT 1, "nextBatter" INTEGER NOT NULL DEFAULT 2,
+ "seq" INTEGER NOT NULL DEFAULT 0, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE "Ball" (
+ "id" TEXT PRIMARY KEY, "matchId" TEXT NOT NULL REFERENCES "Match"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+ "seq" INTEGER NOT NULL, "innings" INTEGER NOT NULL, "over" INTEGER NOT NULL, "ball" INTEGER NOT NULL,
+ "batter" TEXT NOT NULL, "bowler" TEXT NOT NULL, "runs" INTEGER NOT NULL, "extras" INTEGER NOT NULL,
+ "extraType" TEXT, "isLegal" BOOLEAN NOT NULL, "isWicket" BOOLEAN NOT NULL, "commentary" TEXT NOT NULL,
+ "commentaryReady" BOOLEAN NOT NULL DEFAULT false, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX "Ball_matchId_seq_key" ON "Ball"("matchId","seq");
+CREATE INDEX "Ball_matchId_innings_over_idx" ON "Ball"("matchId","innings","over");

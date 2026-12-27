@@ -1,0 +1,15 @@
+{
+  "environment": "Local macOS, Node 24.5.0, PostgreSQL 16, Redis 7.4.2",
+  "durationMs": 20000,
+  "connectedClients": 50,
+  "reconnections": 50,
+  "messagesSent": 7,
+  "observedLiveSequences": 7,
+  "messagesReceived": 6500,
+  "missingMessages": 0,
+  "duplicateMessages": 0,
+  "outOfOrderMessages": 0,
+  "averageLatencyMs": 1.9714285714285715,
+  "p95LatencyMs": 3,
+  "p99LatencyMs": 4
+}

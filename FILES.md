@@ -1,0 +1,54 @@
+# Source inventory
+
+Files created or updated in this workspace.
+
+- .dockerignore
+- .env.example
+- .gitignore
+- IMPLEMENTATION_PLAN.md
+- README.md
+- apps/api/Dockerfile
+- apps/api/package.json
+- apps/api/src/ai.ts
+- apps/api/src/app.test.ts
+- apps/api/src/app.ts
+- apps/api/src/chat.ts
+- apps/api/src/community.ts
+- apps/api/src/engine.test.ts
+- apps/api/src/engine.ts
+- apps/api/src/feed.test.ts
+- apps/api/src/feed.ts
+- apps/api/src/index.ts
+- apps/api/src/moderation.test.ts
+- apps/api/src/moderation.ts
+- apps/api/src/predictions.test.ts
+- apps/api/src/predictions.ts
+- apps/api/src/simulator.ts
+- apps/api/src/statistics.ts
+- apps/api/tsconfig.json
+- apps/web/Dockerfile
+- apps/web/next-env.d.ts
+- apps/web/next.config.ts
+- apps/web/package.json
+- apps/web/postcss.config.mjs
+- apps/web/src/app/Community.tsx
+- apps/web/src/app/MatchDetails.tsx
+- apps/web/src/app/Providers.tsx
+- apps/web/src/app/globals.css
+- apps/web/src/app/layout.tsx
+- apps/web/src/app/leaderboard/page.tsx
+- apps/web/src/app/matches/demo/page.tsx
+- apps/web/src/app/page.tsx
+- apps/web/tsconfig.json
+- docker-compose.yml
+- package-lock.json
+- package.json
+- playwright.config.ts
+- prisma/migrations/20261226000000_init/migration.sql
+- prisma/migrations/20261226000001_community/migration.sql
+- prisma/migrations/migration_lock.toml
+- prisma/schema.prisma
+- prisma/seed.ts
+- tests/browser/match.spec.ts
+- tests/load/ws.mjs
+- tests/results/local-50.json
