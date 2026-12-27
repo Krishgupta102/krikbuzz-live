@@ -4,6 +4,7 @@ import { createClient } from 'redis';
 import { db, redis, startSimulator } from './simulator.js';
 import { Feed, type Event } from './feed.js';
 import { processCommentary } from './ai.js';
+import { processInningsSummaries } from './innings-summary.js';
 import { app } from './app.js';
 const server = createServer(app);
 const wss = new WebSocketServer({noServer:true});
@@ -23,6 +24,12 @@ await subscriber.subscribe('match:demo',message => {
   try { feed.publish('demo',JSON.parse(message) as Event); } catch (e) { console.error(e); }
 });
 const stop = startSimulator();
+let summarizing = false;
+const summaryTimer = setInterval(() => {
+  if (summarizing) return;
+  summarizing = true;
+  void processInningsSummaries().catch(e=>console.error('Innings summaries:',e)).finally(()=>{ summarizing=false; });
+},5000);
 let working = false;
 const commentaryTimer = setInterval(() => {
   if (working) return;
@@ -30,4 +37,4 @@ const commentaryTimer = setInterval(() => {
   void processCommentary().catch(e=>console.error('Commentary:',e)).finally(()=>{ working=false; });
 },1000);
 server.listen(Number(process.env.PORT ?? 4000), '0.0.0.0');
-process.on('SIGTERM',() => { stop(); clearInterval(commentaryTimer); server.close(); void db.$disconnect(); void redis.quit(); void subscriber.quit(); });
+process.on('SIGTERM',() => { stop(); clearInterval(commentaryTimer); clearInterval(summaryTimer); server.close(); void db.$disconnect(); void redis.quit(); void subscriber.quit(); });

@@ -85,3 +85,16 @@ model OverResult {
   bucket String
   @@unique([matchId,innings,over])
 }
+
+model InningsSummary {
+  id String @id @default(cuid())
+  matchId String
+  innings Int
+  highlights String[] @default([])
+  source String @default("pending")
+  ready Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([matchId, innings])
+  @@index([ready, createdAt])
+}

@@ -33,6 +33,10 @@ export async function tick() {
     if ((d.isLegal && legal % 6 === 0) || (end && legal % 6 !== 0)) {
       await scoreOver(tx,m.id,m.currentInnings,Math.floor(m.legalBalls/6));
     }
+    if (end) {
+      // The summary job is committed alongside the final delivery.
+      await tx.inningsSummary.create({data:{matchId:m.id,innings:m.currentInnings}});
+    }
     let striker = m.striker, nonStriker = m.nonStriker, nextBatter = m.nextBatter;
     if (d.isWicket) striker = Math.min(nextBatter++,10);
     if (d.runs % 2 === 1) [striker,nonStriker] = [nonStriker,striker];

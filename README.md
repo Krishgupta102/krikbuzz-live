@@ -4,7 +4,7 @@ A work-in-progress cricket match centre using Next.js, Express, PostgreSQL, Pris
 
 ## Implementation status
 
-The repository contains a persistent demo simulator, scorecard aggregation, ordered ball replay, Redis event distribution, a responsive match centre, grounded question answering, background commentary processing, prediction scoring and read-only community views.
+The repository contains a persistent demo simulator, scorecard aggregation, ordered ball replay, Redis event distribution, a responsive match centre, grounded question answering, background commentary processing, innings highlights, prediction scoring and read-only community views.
 
 The application is **not production-ready**. Account signup/login, authenticated prediction and chat routes, administrator controls, profile pages and their integration tests remain unimplemented. Prediction submission and chat moderation services exist without public submission routes. The local 50-client load test passed as described below. Docker and hosted deployments have not been verified. The community views will remain empty until records are provisioned by an application integration.
 
@@ -40,6 +40,7 @@ npm run dev:web
 - `GET /api/matches/:id`
 - `GET /api/matches/:id/balls?since=0`
 - `GET /api/matches/:id/scorecard`
+- `GET /api/matches/:id/innings/:innings/summary`
 - `GET /api/matches/:id/leaderboard`
 - `GET /api/matches/:id/chat`
 - `POST /api/matches/:id/ask` with `{"question":"Who is the top scorer?"}`
@@ -65,3 +66,7 @@ The production builds, Prisma validation and migrations, 12 Vitest tests and one
 The web application can be built on Vercel with the workspace root and `apps/web` as the application. Set `NEXT_PUBLIC_API_URL` to the public HTTPS API origin at build time. Deploy the API on Render or Railway with a hosted PostgreSQL database and Redis-compatible service. Configure `DATABASE_URL`, `REDIS_URL`, `WEB_ORIGIN` and the optional Gemini key in the deployment environment. Run Prisma migrations and the seed script before starting the API. Use a WebSocket-capable host and HTTPS/WSS. The current Dockerfiles provide build entry points.
 
 Complete the missing account, community and administration features and run integration, browser and load tests before public deployment.
+
+## Innings highlights
+
+At the end of each innings, the simulator queues a summary in the same database transaction as the final delivery. A background worker calculates factual highlights from stored balls. When Gemini is configured, it selects three highlights from those facts. The worker uses the first three facts when Gemini is unavailable. The match centre displays the latest completed innings once its summary is ready. The migration also queues previously completed innings for processing.

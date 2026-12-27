@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { MatchDetails } from './MatchDetails';
+import { InningsSummary } from './InningsSummary';
 import { Community } from './Community';
 import { Activity, Radio, RadioTower, CircleDot, Wifi, RefreshCw } from 'lucide-react';
 type Match = { id:string; name:string; teamA:string; teamB:string; status:string; currentInnings:number; totalRuns:number; totalWickets:number; legalBalls:number; seq:number };
@@ -72,7 +73,7 @@ export default function Home() {
           <div className="stat"><span>Striker</span><strong>{latest?.batter ?? '—'}</strong></div><div className="stat"><span>Bowler</span><strong>{latest?.bowler ?? '—'}</strong></div>
           <div className="stat"><span>Deliveries</span><strong>{match?.seq ?? '—'}</strong></div>
         </section><section className="card panel connection"><Wifi size={18}/><span>{connection}</span><i className={connection==='Connected'?'online':''}/></section>
-        <MatchDetails api={api} seq={match?.seq ?? 0}/><Community api={api} seq={match?.seq ?? 0}/></aside>
+        <InningsSummary api={api} innings={match?.currentInnings ?? 1}/><MatchDetails api={api} seq={match?.seq ?? 0}/><Community api={api} seq={match?.seq ?? 0}/></aside>
       </div>
     </main>
   </div>;

@@ -38,6 +38,14 @@ app.get('/api/matches/:id/leaderboard', async (req,res) => {
 app.get('/api/matches/:id/chat', async (req,res) => {
   res.json({messages:await recentChat(req.params.id)});
 });
+app.get('/api/matches/:id/innings/:innings/summary', async (req,res) => {
+  const innings = z.coerce.number().int().positive().safeParse(req.params.innings);
+  if (!innings.success) { res.status(400).json({error:'Invalid innings'}); return; }
+  const summary = await db.inningsSummary.findUnique({where:{matchId_innings:{matchId:req.params.id,innings:innings.data}}});
+  if (!summary) { res.status(404).json({error:'Completed innings not found'}); return; }
+  if (!summary.ready) { res.status(202).json({summary:null}); return; }
+  res.json({summary});
+});
 app.get('/api/matches/:id/scorecard', async (req,res) => {
   const card = await scorecard(req.params.id);
   if (!card) { res.status(404).json({error:'Match not found'}); return; }
