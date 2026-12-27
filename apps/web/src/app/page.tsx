@@ -4,6 +4,7 @@ import { MatchDetails } from './MatchDetails';
 import { InningsSummary } from './InningsSummary';
 import { Community, type ChatMessage } from './Community';
 import { OverResults } from './OverResults';
+import { PredictionVoting } from './WorkspacePanels';
 import { Activity, Radio, RadioTower, CircleDot, Wifi, RefreshCw } from 'lucide-react';
 type Match = { id:string; name:string; teamA:string; teamB:string; status:string; currentInnings:number; totalRuns:number; totalWickets:number; legalBalls:number; seq:number; strikerName?:string; nonStrikerName?:string; bowlerName?:string; partnershipRuns?:number; partnershipBalls?:number; targetRuns?:number|null };
 type Ball = { seq:number; innings:number; over:number; ball:number; batter:string; bowler:string; runs:number; extras:number; isWicket:boolean; commentary:string };

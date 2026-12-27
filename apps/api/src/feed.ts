@@ -3,6 +3,7 @@ import { db } from './simulator.js';
 export type Event = { type:string; seq?:number; [key:string]:unknown };
 export class Feed {
   private listeners = new Map<string, Set<(event:Event)=>void>>();
+  connectedCount(id:string) { return this.listeners.get(id)?.size ?? 0; }
   publish(id:string,event:Event) { for (const fn of this.listeners.get(id) ?? []) fn(event); }
   async connect(ws:WebSocket,id:string,since:number) {
     let replaying = true;

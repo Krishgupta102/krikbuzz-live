@@ -101,3 +101,11 @@ model InningsSummary {
   @@unique([matchId, innings])
   @@index([ready, createdAt])
 }
+
+model ModerationEvent {
+  id String @id @default(cuid())
+  matchId String
+  reason String
+  createdAt DateTime @default(now())
+  @@index([matchId, createdAt])
+}

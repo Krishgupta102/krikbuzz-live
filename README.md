@@ -79,3 +79,12 @@ Live ball messages include the updated match scoreboard, current batters, bowler
 The demo alternates first and second innings. The second innings has a target based on the first innings total, and ends when the chase succeeds, ten wickets fall, or 120 legal balls are bowled. The scoreboard shows the required rate during a chase.
 
 The match centre shows the six most recent completed over results. Community panels refresh when an over finishes, and incoming chat events appear immediately when the chat service publishes them.
+
+## Account-dependent workspace panels
+
+The project includes reusable voting, chat composer, profile and administrator panels in
+'WorkspacePanels.tsx'. The voting panel is displayed in read-only mode until an account
+integration supplies its submission callback. The API contains internal profile, prediction
+and simulator services in 'workspace-services.ts'. These services are not exposed as
+authenticated HTTP routes. Account integration must connect the panels and services before
+fans can submit votes or chat or administrators can control the simulator.
