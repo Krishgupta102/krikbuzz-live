@@ -32,6 +32,16 @@ app.get('/api/matches/:id/balls', async (req,res) => {
   if (!parsed.success) { res.status(400).json({error:'Invalid sequence'}); return; }
   res.json({balls:await db.ball.findMany({where:{matchId:req.params.id,seq:{gt:parsed.data}},orderBy:{seq:'asc'}})});
 });
+app.get('/api/matches/:id/overs', async (req,res) => {
+  const innings = z.coerce.number().int().positive().safeParse(req.query.innings);
+  if (!innings.success) { res.status(400).json({error:'Enter a positive innings number'}); return; }
+  const match = await db.match.findUnique({where:{id:req.params.id},select:{currentInnings:true}});
+  if (!match || innings.data>match.currentInnings) { res.status(404).json({error:'Innings not found'}); return; }
+  const overs = await db.overResult.findMany({
+    where:{matchId:req.params.id,innings:innings.data},orderBy:{over:'desc'},take:6
+  });
+  res.json({overs});
+});
 app.get('/api/matches/:id/leaderboard', async (req,res) => {
   res.json({leaderboard:await leaderboard(req.params.id)});
 });

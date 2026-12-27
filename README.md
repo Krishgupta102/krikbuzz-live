@@ -40,6 +40,7 @@ npm run dev:web
 - `GET /api/matches/:id`
 - `GET /api/matches/:id/balls?since=0`
 - `GET /api/matches/:id/scorecard`
+- `GET /api/matches/:id/overs?innings=1`
 - `GET /api/matches/:id/innings/:innings/summary`
 - `GET /api/matches/:id/leaderboard`
 - `GET /api/matches/:id/chat`
@@ -76,3 +77,5 @@ At the end of each innings, the simulator queues a summary in the same database 
 Live ball messages include the updated match scoreboard, current batters, bowler and partnership. The partnership migration fills the current values from stored deliveries. The browser uses this snapshot immediately and refreshes it on reconnect. New visits request the most recent 200 deliveries for the timeline. Scorecards and community panels refresh every 15 seconds and when the innings changes.
 
 The demo alternates first and second innings. The second innings has a target based on the first innings total, and ends when the chase succeeds, ten wickets fall, or 120 legal balls are bowled. The scoreboard shows the required rate during a chase.
+
+The match centre shows the six most recent completed over results. Community panels refresh when an over finishes, and incoming chat events appear immediately when the chat service publishes them.

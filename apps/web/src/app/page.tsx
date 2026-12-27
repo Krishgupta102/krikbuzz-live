@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { MatchDetails } from './MatchDetails';
 import { InningsSummary } from './InningsSummary';
-import { Community } from './Community';
+import { Community, type ChatMessage } from './Community';
+import { OverResults } from './OverResults';
 import { Activity, Radio, RadioTower, CircleDot, Wifi, RefreshCw } from 'lucide-react';
 type Match = { id:string; name:string; teamA:string; teamB:string; status:string; currentInnings:number; totalRuns:number; totalWickets:number; legalBalls:number; seq:number; strikerName?:string; nonStrikerName?:string; bowlerName?:string; partnershipRuns?:number; partnershipBalls?:number; targetRuns?:number|null };
 type Ball = { seq:number; innings:number; over:number; ball:number; batter:string; bowler:string; runs:number; extras:number; isWicket:boolean; commentary:string };
@@ -13,6 +14,7 @@ export default function Home() {
   const [connection,setConnection] = useState('Connecting');
   const [error,setError] = useState('');
   const [attempt,setAttempt] = useState(0);
+  const [chatEvent,setChatEvent] = useState<ChatMessage|null>(null);
   useEffect(() => {
     let stopped = false, socket:WebSocket | undefined, timer:ReturnType<typeof setTimeout> | undefined, seq = 0;
     const connect = () => {
@@ -28,7 +30,8 @@ export default function Home() {
         }).catch(()=>{});
       };
       socket.onmessage = e => {
-        const b = JSON.parse(e.data) as Ball & {type:string;match?:Match};
+        const b = JSON.parse(e.data) as Ball & {type:string;match?:Match;message?:ChatMessage};
+        if (b.type === 'chat' && b.message) { setChatEvent(b.message); return; }
         if (b.type === 'commentary') {
           setBalls(prev=>prev.map(x=>x.seq===b.seq ? {...x,commentary:b.commentary} : x));
           return;
@@ -82,7 +85,8 @@ export default function Home() {
           <div className="stat"><span>Partnership</span><strong>{match?.partnershipRuns ?? 0} ({match?.partnershipBalls ?? 0} balls)</strong></div>
           <div className="stat"><span>Deliveries</span><strong>{match?.seq ?? '—'}</strong></div>
         </section><section className="card panel connection"><Wifi size={18}/><span>{connection}</span><i className={connection==='Connected'?'online':''}/></section>
-        <InningsSummary api={api} innings={match?.currentInnings ?? 1}/><MatchDetails api={api} innings={match?.currentInnings ?? 1}/><Community api={api} innings={match?.currentInnings ?? 1}/></aside>
+        <InningsSummary api={api} innings={match?.currentInnings ?? 1}/><MatchDetails api={api} innings={match?.currentInnings ?? 1}/><OverResults api={api} innings={match?.currentInnings ?? 1} completed={Math.floor((match?.legalBalls ?? 0)/6)}/>
+        <Community api={api} innings={match?.currentInnings ?? 1} over={Math.floor((match?.legalBalls ?? 0)/6)} chatEvent={chatEvent}/></aside>
       </div>
     </main>
   </div>;
