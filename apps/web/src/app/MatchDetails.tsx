@@ -2,9 +2,10 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 type Card = {batting:{name:string;runs:number;balls:number;fours:number;sixes:number;out:boolean}[];bowling:{name:string;runs:number;legalBalls:number;wickets:number}[];extras:number;fallOfWickets:{wicket:number;score:number;over:number}[]};
-export function MatchDetails({api,seq}:{api:string;seq:number}) {
+export function MatchDetails({api,innings}:{api:string;innings:number}) {
   const {data:card,isError:cardError,refetch} = useQuery<Card>({
-    queryKey:['scorecard',api,seq],
+    queryKey:['scorecard',api,innings],
+    refetchInterval:15000,
     queryFn:async()=>{ const r=await fetch(api+'/api/matches/demo/scorecard'); if(!r.ok) throw Error('Scorecard unavailable'); return r.json(); }
   });
   const [question,setQuestion] = useState('');

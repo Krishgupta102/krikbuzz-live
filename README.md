@@ -46,7 +46,7 @@ npm run dev:web
 - `POST /api/matches/:id/ask` with `{"question":"Who is the top scorer?"}`
 - `WS /ws?matchId=demo&since=0`
 
-The question handler supports current run rate, wickets, bowler, sixes, top scorer and the last completed over. Unsupported questions receive an explicit unavailable response. The commentary worker uses deterministic factual text when Gemini is unavailable or its response cannot be verified.
+The question handler supports current run rate, wickets, bowler, sixes, top scorer and the last completed over. Unsupported questions receive an explicit unavailable response. The commentary worker asks Gemini to choose from delivery based lines. It uses deterministic factual text when Gemini is unavailable or its response cannot be verified. Ask the Match also supports boundaries for the current batter and counts of fours.
 
 ## Tests
 
@@ -70,3 +70,9 @@ Complete the missing account, community and administration features and run inte
 ## Innings highlights
 
 At the end of each innings, the simulator queues a summary in the same database transaction as the final delivery. A background worker calculates factual highlights from stored balls. When Gemini is configured, it selects three highlights from those facts. The worker uses the first three facts when Gemini is unavailable. The match centre displays the latest completed innings once its summary is ready. The migration also queues previously completed innings for processing.
+
+## Live updates
+
+Live ball messages include the updated match scoreboard, current batters, bowler and partnership. The partnership migration fills the current values from stored deliveries. The browser uses this snapshot immediately and refreshes it on reconnect. New visits request the most recent 200 deliveries for the timeline. Scorecards and community panels refresh every 15 seconds and when the innings changes.
+
+The demo alternates first and second innings. The second innings has a target based on the first innings total, and ends when the chase succeeds, ten wickets fall, or 120 legal balls are bowled. The scoreboard shows the required rate during a chase.

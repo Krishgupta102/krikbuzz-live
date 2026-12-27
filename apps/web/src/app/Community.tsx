@@ -2,16 +2,22 @@
 import { useEffect, useState } from 'react';
 type Row = {id:string;name:string;points:number;correct:number;accuracy:number;rank:number};
 type Message = {id:string;text:string;createdAt:string;user:{name:string}};
-export function Community({api,seq}:{api:string;seq:number}) {
+export function Community({api,innings}:{api:string;innings:number}) {
   const [rows,setRows] = useState<Row[]|null>(null);
   const [messages,setMessages] = useState<Message[]|null>(null);
   const [error,setError] = useState(false);
   useEffect(()=>{
-    const c = new AbortController();
-    Promise.all(['leaderboard','chat'].map(path=>fetch(api+'/api/matches/demo/'+path,{signal:c.signal}).then(r=>{if(!r.ok) throw Error();return r.json();})))
-      .then(([a,b])=>{setRows(a.leaderboard);setMessages(b.messages);setError(false);}).catch(()=>{if(!c.signal.aborted)setError(true);});
-    return ()=>c.abort();
-  },[api,seq]);
+    let active = true;
+    const controller = new AbortController();
+    const refresh = () => {
+      Promise.all(['leaderboard','chat'].map(path=>fetch(api+'/api/matches/demo/'+path,{signal:controller.signal}).then(r=>{if(!r.ok) throw Error();return r.json();})))
+        .then(([a,b])=>{if(active){setRows(a.leaderboard);setMessages(b.messages);setError(false);}})
+        .catch(()=>{if(active)setError(true);});
+    };
+    refresh();
+    const timer = setInterval(refresh,15000);
+    return ()=>{active=false;controller.abort();clearInterval(timer);};
+  },[api,innings]);
   return <>
     <section className="card panel"><div className="label">COMMUNITY</div><h2>Leaderboard</h2>
       {error ? <p role="alert">Community data unavailable.</p> : rows===null ? <p className="muted">Loading…</p> : rows.length ?

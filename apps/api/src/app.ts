@@ -1,6 +1,6 @@
 import express from 'express';
 import { z } from 'zod';
-import { db, redis } from './simulator.js';
+import { db, redis, matchView } from './simulator.js';
 import { answerQuestion } from './ai.js';
 import { scorecard } from './statistics.js';
 import { leaderboard, recentChat } from './community.js';
@@ -21,11 +21,11 @@ app.get('/api/health', (_req,res) => { res.json({status:'ok'}); });
 app.get('/api/metrics', async (_req,res) => {
   res.json({publishedBalls:Number(await redis.get('metrics:demo:published-balls') ?? 0)});
 });
-app.get('/api/matches', async (_req,res) => { res.json({matches:await db.match.findMany()}); });
+app.get('/api/matches', async (_req,res) => { res.json({matches:(await db.match.findMany()).map(matchView)}); });
 app.get('/api/matches/:id', async (req,res) => {
   const match = await db.match.findUnique({where:{id:req.params.id}});
   if (!match) { res.status(404).json({error:'Match not found'}); return; }
-  res.json({match});
+  res.json({match:matchView(match)});
 });
 app.get('/api/matches/:id/balls', async (req,res) => {
   const parsed = z.coerce.number().int().nonnegative().safeParse(req.query.since ?? 0);

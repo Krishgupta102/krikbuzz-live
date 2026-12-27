@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, type Match } from '@prisma/client';
 import { createClient } from 'redis';
 import { generateDelivery, describeDelivery } from './engine.js';
 import { scoreOver } from './predictions.js';
@@ -10,6 +10,17 @@ const teams = [
   ['Yash Verma','Rahul Nair','Vihaan Reddy','Rohan Bose','Sahil Jain','Avi Menon','Nikhil Rao','Karan Paul','Dhruv Das','Om Shah','Jay Roy']
 ];
 export function playerNames(innings: number) { return teams[(innings - 1) % 2]; }
+export function matchView(match:Match) {
+  if (match.id!=='demo') return match;
+  const batters = playerNames(match.currentInnings);
+  const bowlers = playerNames(match.currentInnings+1);
+  return {
+    ...match,
+    strikerName:batters[match.striker],
+    nonStrikerName:batters[match.nonStriker],
+    bowlerName:bowlers[7+Math.floor(match.legalBalls/6)%4]
+  };
+}
 export async function tick() {
   // PostgreSQL transaction locks serialize simulation across API instances.
   const ball = await db.$transaction(async tx => {
@@ -29,8 +40,10 @@ export async function tick() {
     }});
     const legal = m.legalBalls + Number(d.isLegal);
     const wk = m.totalWickets + Number(d.isWicket);
-    const end = legal >= 120 || wk >= 10;
-    if ((d.isLegal && legal % 6 === 0) || (end && legal % 6 !== 0)) {
+    const total = m.totalRuns+d.runs+d.extras;
+    const chaseComplete = m.targetRuns!==null && total>=m.targetRuns;
+    const end = legal >= 120 || wk >= 10 || chaseComplete;
+    if ((d.isLegal && legal % 6 === 0) || end) {
       await scoreOver(tx,m.id,m.currentInnings,Math.floor(m.legalBalls/6));
     }
     if (end) {
@@ -41,16 +54,19 @@ export async function tick() {
     if (d.isWicket) striker = Math.min(nextBatter++,10);
     if (d.runs % 2 === 1) [striker,nonStriker] = [nonStriker,striker];
     if (d.isLegal && legal % 6 === 0) [striker,nonStriker] = [nonStriker,striker];
-    await tx.match.update({where:{id:m.id},data:{
+    const match = await tx.match.update({where:{id:m.id},data:{
       striker:end ? 0 : striker, nonStriker:end ? 1 : nonStriker, nextBatter:end ? 2 : nextBatter,
       seq:b.seq, currentInnings:end ? m.currentInnings+1 : m.currentInnings,
-      totalRuns:end ? 0 : m.totalRuns+d.runs+d.extras,
-      totalWickets:end ? 0 : wk, legalBalls:end ? 0 : legal
+      totalRuns:end ? 0 : total,
+      targetRuns:end ? (m.currentInnings%2===1 ? total+1 : null) : m.targetRuns,
+      totalWickets:end ? 0 : wk, legalBalls:end ? 0 : legal,
+      partnershipRuns:end || d.isWicket ? 0 : m.partnershipRuns+d.runs+d.extras,
+      partnershipBalls:end || d.isWicket ? 0 : m.partnershipBalls+Number(d.isLegal)
     }});
-    return b;
+    return {ball:b,match};
   });
   if (ball) {
-    await redis.publish('match:demo', JSON.stringify({type:'ball',...ball}));
+    await redis.publish('match:demo', JSON.stringify({type:'ball',...ball.ball,match:matchView(ball.match)}));
     await redis.incr('metrics:demo:published-balls');
   }
 }
