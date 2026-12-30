@@ -88,3 +88,5 @@ integration supplies its submission callback. The API contains internal profile,
 and simulator services in 'workspace-services.ts'. These services are not exposed as
 authenticated HTTP routes. Account integration must connect the panels and services before
 fans can submit votes or chat or administrators can control the simulator.
+
+<!-- CI automation test -->
